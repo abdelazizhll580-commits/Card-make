@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد هوية مدرسة مونستر للمعلوميات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the ID card to ensure exact dimensions and professional look */
+        .id-card-container {
+            width: 2.1in; [span_0](start_span)/* Standard vertical ID card width */[span_0](end_span)
+            height: 3.4in; [span_1](start_span)/* Standard vertical ID card height */[span_1](end_span)
+            box-sizing: border-box; [span_2](start_span)/* Include padding and border in the element's total width and height */[span_2](end_span)
+            position: relative; [span_3](start_span)/* For absolute positioning of elements inside */[span_3](end_span)
+            overflow: hidden; [span_4](start_span)/* Hide anything that goes outside the card boundaries */[span_4](end_span)
+            display: flex; [span_5](start_span)/* Use flexbox for vertical alignment */[span_5](end_span)
+            flex-direction: column; [span_6](start_span)/* Stack children vertically */[span_6](end_span)
+            align-items: center; [span_7](start_span)/* Center items horizontally */[span_7](end_span)
+            justify-content: flex-start; [span_8](start_span)/* Align items to the start (top) */[span_8](end_span)
+            padding: 0.35rem; [span_9](start_span)/* Reduced padding for more content space */[span_9](end_span)
+            border: 1px solid #e2e8f0; [span_10](start_span)/* Thin light-gray outline */[span_10](end_span)
+            font-family: 'Roboto', Arial, sans-serif; [span_11](start_span)/* Clean sans-serif font */[span_11](end_span)
+        }
+
+        /* Ensure images inside the card are responsive and fit their containers */
+        .id-card-container img {
+            [span_12](start_span)max-width: 100%;[span_12](end_span)
+            [span_13](start_span)height: auto;[span_13](end_span)
+            display: block;
+        }
+
+        /* Hide the default file input text */
+        input[type="file"] {
+            [span_14](start_span)color: transparent;[span_14](end_span)
+        }
+
+        /* NEW: Style for the 3D "ghost" buttons */
+        .modern-button {
+            background-color: transparent; [span_15](start_span)/* No fill color by default */[span_15](end_span)
+            color: #4F46E5; [span_16](start_span)/* Text color is the indigo */[span_16](end_span)
+            [span_17](start_span)padding: 0.6rem 1.2rem;[span_17](end_span)
+            border-radius: 9999px; [span_18](start_span)/* Pill shape */[span_18](end_span)
+            [span_19](start_span)cursor: pointer;[span_19](end_span)
+            [span_20](start_span)display: inline-block;[span_20](end_span)
+            text-align: center;
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 600; [span_21](start_span)/* semibold */[span_21](end_span)
+            transition: all 0.15s ease-out; [span_22](start_span)/* Snappy transition */[span_22](end_span)
+            border: 2px solid #4F46E5; [span_23](start_span)/* Visible outline */[span_23](end_span)
+            text-transform: uppercase;
+            [span_24](start_span)letter-spacing: 0.05em;[span_24](end_span)
+            box-shadow: 0 4px #4338CA; [span_25](start_span)/* Darker indigo shadow for depth */[span_25](end_span)
+            [span_26](start_span)position: relative;[span_26](end_span)
+            top: 0;
+        }
+
+        .modern-button:hover {
+            background-color: #4F46E5; [span_27](start_span)/* Fill color appears on hover */[span_27](end_span)
+            color: #fff; [span_28](start_span)/* White text on hover */[span_28](end_span)
+            /* 3D "pressed" effect */
+            [span_29](start_span)top: 2px;[span_29](end_span)
+            box-shadow: 0 2px #4338CA; [span_30](start_span)/* Reduce shadow to simulate pressing */[span_30](end_span)
+        }
+        
+        .modern-button:active {
+            /* Deeper "pressed" effect on click */
+            [span_31](start_span)top: 4px;[span_31](end_span)
+            [span_32](start_span)box-shadow: 0 0 #4338CA;[span_32](end_span)
+        }
+
+        /* Custom modal for messages */
+        .custom-modal {
+            [span_33](start_span)position: fixed;[span_33](end_span)
+            [span_34](start_span)top: 50%;[span_34](end_span)
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            padding: 20px;
+            [span_35](start_span)border-radius: 8px;[span_35](end_span)
+            [span_36](start_span)box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);[span_36](end_span)
+            z-index: 1000;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            display: none; [span_37](start_span)/* Hidden by default */[span_37](end_span)
+        }
+        
+        .custom-modal.show {
+            [span_38](start_span)display: block;[span_38](end_span)
+        }
+
+        .custom-modal.success {
+            [span_39](start_span)border: 2px solid #28a745;[span_39](end_span)
+            [span_40](start_span)color: #28a745;[span_40](end_span)
+        }
+
+        .custom-modal.error {
+            [span_41](start_span)border: 2px solid #dc3545;[span_41](end_span)
+            [span_42](start_span)color: #dc3545;[span_42](end_span)
+        }
+
+        /* Tricolor divider styles */
+        .tricolor-divider {
+            [span_43](start_span)display: flex;[span_43](end_span)
+            [span_44](start_span)width: 100%;[span_44](end_span)
+            height: 2px; /* Thin line */
+            margin-top: 0.2rem; [span_45](start_span)/* Space above divider */[span_45](end_span)
+            margin-bottom: 0.5rem; [span_46](start_span)/* Space below divider */[span_46](end_span)
+        }
+        .tricolor-divider > div {
+            [span_47](start_span)flex: 1;[span_47](end_span)
+            height: 100%;
+        }
+        .saffron { background-color: #FF9933; [span_48](start_span)} /* Saffron */[span_48](end_span)
+        .white { background-color: #FFFFFF; border: 0.5px solid #e2e8f0; [span_49](start_span)} /* White with a faint border */[span_49](end_span)
+        .green { background-color: #138808; [span_50](start_span)} /* India Green */[span_50](end_span)
+
+        /* Specific styles for student photo and signature */
+        .student-photo-container {
+            width: 0.8in; [span_51](start_span)/* Small square photo */[span_51](end_span)
+            [span_52](start_span)height: 0.8in;[span_52](end_span)
+            background-color: #BFDBFE; [span_53](start_span)/* Blue-100 */[span_53](end_span)
+            border-radius: 0.25rem; [span_54](start_span)/* rounded-md */[span_54](end_span)
+            display: flex;
+            align-items: center;
+            [span_55](start_span)justify-content: center;[span_55](end_span)
+            [span_56](start_span)overflow: hidden;[span_56](end_span)
+            border: 1px solid #9CA3AF; /* Gray-400 border */
+        }
+
+        .principal-signature-area {
+            text-align: center; [span_57](start_span)/* Centered label */[span_57](end_span)
+            line-height: 1; [span_58](start_span)/* Adjust line height for signature text */[span_58](end_span)
+            margin-top: 0.2rem; [span_59](start_span)/* Space above signature */[span_59](end_span)
+        }
+        .principal-signature-area img {
+            height: 0.35in; [span_60](start_span)/* Adjust height to fit */[span_60](end_span)
+            [span_61](start_span)width: auto;[span_61](end_span)
+            max-width: 0.8in; [span_62](start_span)/* Max width for signature */[span_62](end_span)
+            [span_63](start_span)object-fit: contain;[span_63](end_span)
+            display: inline-block;
+            vertical-align: bottom; /* Align with text baseline */
+            margin-bottom: 0.1rem; [span_64](start_span)/* Space between image and label */[span_64](end_span)
+        }
+    </style>
+</head>
+<body class="font-sans bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="flex flex-col lg:flex-row bg-white rounded-lg shadow-xl overflow-hidden w-full max-w-6xl">
+        <div class="w-full lg:w-1/2 p-6 md:p-8 space-y-6 border-r border-gray-200 overflow-y-auto" style="max-height: 90vh;">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">ID Card Editor</h2>
+
+            [span_65](start_span)
+            <div class="space-y-4">
+                <label class="block text-sm font-medium text-gray-700">Upload College Logo</label>
+                <label for="collegeLogoUpload" class="modern-button">Choose File</label>
+                <input type="file" id="collegeLogoUpload" accept="image/*" class="hidden">
+            </div>
+
+             <div class="space-y-4">
+                <label class="block text-sm font-medium text-gray-700">Upload Student Photo</label>
+                <label for="studentPhotoUpload" class="modern-button">Choose File</label>
+                <input type="file" id="studentPhotoUpload" accept="image/*" class="hidden">
+            </div>[span_65](end_span)
+
+            <div class="space-y-4">
+                [span_66](start_span)<label class="block text-sm font-medium text-gray-700">Upload Principal Signature</label>[span_66](end_span)
+                <label for="principalSignatureUpload" class="modern-button">Choose File</label>
+                <input type="file" id="principalSignatureUpload" accept="image/*" class="hidden">
+            </div>
+
+            <div class="space-y-4">
+                 [span_67](start_span)<label for="collegeNameInput" class="block text-sm font-medium text-gray-700">College Name:</label>[span_67](end_span)
+                [span_68](start_span)<input type="text" id="collegeNameInput" placeholder="N. C. College (Karimganj, Assam)" value="N. C. College (Karimganj, Assam)" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">[span_68](end_span)
+            </div>
+
+            <div class="space-y-4">
+                <label for="nameInput" class="block text-sm font-medium text-gray-700">Name:</label>
+                [span_69](start_span)<input type="text" id="nameInput" placeholder="Anil Kumar" value="Anil Kumar" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">[span_69](end_span)
+            </div>
+
+            <div class="space-y-4">
+                <label for="classInput" class="block text-sm font-medium text-gray-700">Class:</label>
+                <input type="text" id="classInput" placeholder="12" value="12" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+             <div class="space-y-4">
+                [span_70](start_span)<label for="rollNumberInput" class="block text-sm font-medium text-gray-700">Roll Number:</label>[span_70](end_span)
+                <input type="text" id="rollNumberInput" placeholder="55" value="55" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+            <div class="space-y-4">
+                 [span_71](start_span)<label for="dobInput" class="block text-sm font-medium text-gray-700">Date of Birth:</label>[span_71](end_span)
+                <input type="date" id="dobInput" value="2000-05-09" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+            <div class="space-y-4">
+                <label for="yearInput" class="block text-sm font-medium text-gray-700">Year:</label>
+                 [span_72](start_span)<input type="text" id="yearInput" placeholder="2025" value="2025" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">[span_72](end_span)
+            </div>
+
+            <div class="space-y-4">
+                <label for="addressInput" class="block text-sm font-medium text-gray-700">Address (for bottom bar):</label>
+                [span_73](start_span)<input type="text" id="addressInput" placeholder="N. C. College (Karimganj, Assam)" value="N. C. College (Karimganj, Assam)" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">[span_73](end_span)
+            </div>
+
+            <div class="space-y-4">
+                <label for="mobileInput" class="block text-sm font-medium text-gray-700">Mobile Number (for bottom bar):</label>
+                [span_74](start_span)<input type="tel" id="mobileInput" placeholder="9162830269" value="9162830269" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">[span_74](end_span)
+            </div>
+        </div>
+
+        <div class="w-full lg:w-1/2 p-6 md:p-8 flex flex-col items-center justify-center bg-gray-50 relative">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Live ID Card Preview</h2>
+
+            [span_75](start_span)<div id="idCardPreview" class="id-card-container bg-white rounded-lg shadow-lg text-black relative">[span_75](end_span)
+                <div class="flex items-center w-full mb-1">
+                    <img id="cardLogo" src="https://placehold.co/50x50/E0E7FF/4F46E5?text=Logo" alt="College Logo" class="w-12 h-12 rounded-full object-cover mr-2 border-2 border-gray-200 flex-shrink-0" onerror="this.onerror=null;this.src='https://placehold.co/50x50/E0E7FF/4F46E5?text=Logo';">
+                     <h1 id="cardCollegeName" class="text-xs font-extrabold text-center flex-grow">N. [span_76](start_span)C. College (Karimganj, Assam)</h1>[span_76](end_span)
+                </div>
+
+                <div class="tricolor-divider">
+                    <div class="saffron"></div>
+                    <div class="white"></div>
+                     [span_77](start_span)<div class="green"></div>[span_77](end_span)
+                </div>
+
+                <div class="flex w-full flex-grow px-1.5 pb-1 justify-between items-start">
+                     [span_78](start_span)
+                    <div class="flex flex-col text-[0.6rem] space-y-0.5 flex-grow pr-1">
+                        <p><span class="font-semibold">Name:</span> <span id="cardName"></span></p>
+                        <p><span class="font-semibold">Class:</span> <span id="cardClass"></span></p>
+                         <p><span class="font-semibold">Roll No.:</span> <span id="cardRollNumber"></span></p>[span_78](end_span)
+                        <p><span class="font-semibold">D.O.B:</span> <span id="cardDob"></span></p>
+                        <p><span class="font-semibold">Year:</span> <span id="cardYear"></span></p>
+                    </div>
+
+                     [span_79](start_span)
+                    <div class="flex flex-col items-center justify-start h-full pl-1">
+                        <div class="student-photo-container mb-1">
+                             <img id="cardStudentPhoto" src="https://placehold.co/80x80/E0E7FF/4F46E5?text=Photo" alt="Student Photo" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/80x80/E0E7FF/4F46E5?text=Photo';">[span_79](end_span)
+                        </div>
+                        <p class="text-gray-600 text-[0.55rem] text-center">Student Photo</p>
+
+                         [span_80](start_span)
+                        <div class="principal-signature-area mt-auto">
+                            <img id="cardPrincipalSignature" src="https://placehold.co/100x40/E0E7FF/4F46E5?text=Signature" alt="Principal Signature" onerror="this.onerror=null;this.src='https://placehold.co/100x40/E0E7FF/4F46E5?text=Signature';">
+                            <p class="text-[0.5rem] font-bold">Principal Signature</p>[span_80](end_span)
+                        </div>
+                    </div>
+                </div>
+
+                [span_81](start_span)<div class="absolute bottom-0 left-0 w-full bg-blue-900 text-white text-[0.5rem] py-1 px-1 font-medium flex justify-center items-center text-center">[span_81](end_span)
+                    <span id="cardAddressMobile"></span>
+                </div>
+            </div>
+
+            <button id="downloadCardButton" class="modern-button mt-8">
+                 [span_82](start_span)Download Card[span_82](end_span)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Function to show a custom modal message
+        function showMessage(message, type = 'info') {
+            const existingModal = document.querySelector('.custom-modal');
+            [span_83](start_span)if (existingModal) {[span_83](end_span)
+                [span_84](start_span)existingModal.remove();[span_84](end_span)
+            }
+
+            const modal = document.createElement('div');
+            [span_85](start_span)modal.className = `custom-modal ${type}`;[span_85](end_span)
+            [span_86](start_span)modal.textContent = message;[span_86](end_span)
+            document.body.appendChild(modal);
+            
+            // Use a timeout to apply the 'show' class to trigger transition
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+
+            setTimeout(() => {
+                modal.classList.remove('show');
+                setTimeout(() => modal.remove(), 500); // Remove from DOM after transition
+            }, 3000); [span_87](start_span)// Remove after 3 seconds[span_87](end_span)
+        }
+
+        // Function to handle image uploads and update the card preview
+        function handleImageUpload(event, targetElementId) {
+            const file = event.target.files[0];
+            [span_88](start_span)if (file) {[span_88](end_span)
+                [span_89](start_span)const reader = new FileReader();[span_89](end_span)
+                reader.onload = function(e) {
+                    const imgElement = document.getElementById(targetElementId);
+                    [span_90](start_span)imgElement.src = e.target.result;[span_90](end_span)
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Function to update text fields on the card preview
+        function updateCardText(inputId, cardElementId) {
+            const inputElement = document.getElementById(inputId);
+            [span_91](start_span)const cardElement = document.getElementById(cardElementId);[span_91](end_span)
+            
+            const update = () => {
+                cardElement.textContent = inputElement.value;
+            };
+
+            update(); // Set initial value
+            inputElement.addEventListener('input', update); [span_92](start_span)// Add event listener for real-time updates[span_92](end_span)
+        }
+
+        // Function to update the combined address and mobile in the bottom bar
+        function updateCombinedAddressMobile() {
+            [span_93](start_span)const address = document.getElementById('addressInput').value;[span_93](end_span)
+            [span_94](start_span)const mobile = document.getElementById('mobileInput').value;[span_94](end_span)
+            [span_95](start_span)document.getElementById('cardAddressMobile').textContent = `Address: ${address} — Mobile: ${mobile}`;[span_95](end_span)
+        }
+
+
+        // Initialize all text fields and image uploads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Image upload listeners
+            document.getElementById('collegeLogoUpload').addEventListener('change', (e) => handleImageUpload(e, 'cardLogo'));
+            document.getElementById('studentPhotoUpload').addEventListener('change', (e) => handleImageUpload(e, 'cardStudentPhoto'));
+            document.getElementById('principalSignatureUpload').addEventListener('change', (e) => handleImageUpload(e, 'cardPrincipalSignature'));
+
+             [span_96](start_span)// Text field listeners[span_96](end_span)
+            updateCardText('collegeNameInput', 'cardCollegeName');
+            updateCardText('nameInput', 'cardName');
+            updateCardText('classInput', 'cardClass');
+            updateCardText('rollNumberInput', 'cardRollNumber');
+            updateCardText('dobInput', 'cardDob');
+            updateCardText('yearInput', 'cardYear');
+            
+             [span_97](start_span)// Initial update for combined address/mobile and add listeners[span_97](end_span)
+            updateCombinedAddressMobile();
+            [span_98](start_span)document.getElementById('addressInput').addEventListener('input', updateCombinedAddressMobile);[span_98](end_span)
+            [span_99](start_span)document.getElementById('mobileInput').addEventListener('input', updateCombinedAddressMobile);[span_99](end_span)
+        });
+
+
+        // Download functionality
+        document.getElementById('downloadCardButton').addEventListener('click', async () => {
+            const card = document.getElementById('idCardPreview');
+
+            [span_100](start_span)// We use html2canvas's scale option for this.[span_100](end_span)
+            const scaleFactor = 4; // Capture at 4x the rendered resolution for better quality
+
+            try {
+                // Show a loading message
+                showMessage("Generating your card...", "info");
+
+                [span_101](start_span)// Capture the card with html2canvas[span_101](end_span)
+                const canvas = await html2canvas(card, {
+                    scale: scaleFactor,
+                    useCORS: true, // Important for images, especially from data URLs or external sources
+                    logging: false,
+                    [span_102](start_span)width: card.offsetWidth,[span_102](end_span)
+                    [span_103](start_span)height: card.offsetHeight,[span_103](end_span)
+                    scrollX: -window.scrollX,
+                    scrollY: -window.scrollY,
+                    [span_104](start_span)windowWidth: document.documentElement.offsetWidth,[span_104](end_span)
+                    [span_105](start_span)windowHeight: document.documentElement.offsetHeight[span_105](end_span)
+                });
+
+                const studentName = document.getElementById('nameInput').value.replace(/ /g, '_') || [span_106](start_span)'student';[span_106](end_span)
+
+                // --- PNG Download ---
+                const pngUrl = canvas.toDataURL('image/png');
+                [span_107](start_span)const pngLink = document.createElement('a');[span_107](end_span)
+                pngLink.href = pngUrl;
+                pngLink.download = `${studentName}_id_card.png`;
+                document.body.appendChild(pngLink);
+                pngLink.click();
+                document.body.removeChild(pngLink);
+
+                [span_108](start_span)// --- PDF Download ---[span_108](end_span)
+                const { jsPDF } = window.jspdf;
+                [span_109](start_span)// ID card dimensions in mm: 2.1 inches = 53.34 mm, 3.4 inches = 86.36 mm[span_109](end_span)
+                [span_110](start_span)const pdfWidth = 53.34;[span_110](end_span)
+                [span_111](start_span)const pdfHeight = 86.36;[span_111](end_span)
+
+                // Create a new jsPDF instance with custom dimensions
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: [pdfWidth, pdfHeight]
+                [span_112](start_span)});[span_112](end_span)
+
+                const imgData = canvas.toDataURL('image/png');
+                [span_113](start_span)// Add the image to the PDF, covering the entire page[span_113](end_span)
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                [span_114](start_span)pdf.save(`${studentName}_id_card.pdf`);[span_114](end_span)
+                
+                // Show success message after a short delay
+                setTimeout(() => {
+                     showMessage("Card downloaded as PNG and PDF!", "success");
+                }, 500);
+
+            } catch (error) {
+                [span_115](start_span)console.error("Error generating card:", error);[span_115](end_span)
+                [span_116](start_span)showMessage("Failed to generate card. Check console for errors.", "error");[span_116](end_span)
+            }
+        });
+    </script>
+</body>
+</html>
